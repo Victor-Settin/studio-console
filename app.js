@@ -7,6 +7,7 @@ const LBL={done:"Done",na:"Not needed",doing:"In progress",todo:"To do",victor:"
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const D={apps:null,decisions:null,orders:null,log:null,review:null,projects:null,runs:null,screens:null};let db=null,cfg={},shown="",office=null,picked=null,busy={};
 const st=(a,i)=>LBL[a.status?.[i]]?a.status[i]:"todo";
+const needs=a=>{const n=PIPE.flatMap(s=>s.items).filter(([i])=>st(a,i)==="victor").length;return n?`, ${n} ${n===1?"needs":"need"} you`:""};
 const count=(a,s)=>s.items.filter(([i])=>["done","na"].includes(st(a,i))).length;
 const total=PIPE.reduce((n,s)=>n+s.items.length,0);
 const ready=a=>PIPE.reduce((n,s)=>n+count(a,s),0);
@@ -14,7 +15,7 @@ const stage=a=>PIPE.find(s=>s.id===a.stage)||PIPE[0];
 const when=t=>t?new Date(t).toLocaleString("en-US",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
 const appName=id=>D.apps?.find(a=>a.id===id)?.name||(id==="studio"?"Company":id);
 const say=t=>{$("msg").textContent=t;$("msg").hidden=!t};
-const track=a=>`<div class="track" role="img" aria-label="${ready(a)} of ${total} items done">${PIPE.map(s=>`<span title="${esc(s.name)}"><i style="width:${count(a,s)/s.items.length*100}%"></i></span>`).join("")}</div>`;
+const track=a=>`<div class="track" role="img" aria-label="${ready(a)} of ${total} items done${needs(a)}">${PIPE.map(s=>`<span title="${esc(s.name)}"><i style="width:${count(a,s)/s.items.length*100}%"></i></span>`).join("")}</div>`;
 const gh=l=>/^https:\/\/github\.com\//.test(l||"")?`<p><a href="${esc(l)}" rel="noopener" style="color:var(--teal)">See the change on GitHub</a></p>`:"";
 const byNew=l=>[...(l||[])].sort((a,b)=>(b.at||0)-(a.at||0));
 function draw(){
@@ -23,7 +24,7 @@ function draw(){
  const rev=byNew(D.review),un=rev.filter(x=>!x.seen);$("navrev").textContent=un.length?`Review (${un.length})`:"Review";$("allseen").hidden=!un.length;
  $("revlist").innerHTML=[...un,...rev.filter(x=>x.seen)].map(x=>`<article class="card"><p class="small dim">${esc(appName(x.app))}, ${when(x.at)}${x.seen?", seen":""}</p><h3>${esc(x.title)}</h3><p>${esc(x.why)}</p>${x.undo?`<p class="small dim">To undo: ${esc(x.undo)}</p>`:""}${gh(x.link)}<div class="row">${x.seen?"":`<button class="main" data-seen="${esc(x.id)}">Seen</button>`}<button data-change="${esc(x.id)}">I want a change</button></div></article>`).join("")||(D.review?"<p>Nothing to review.</p>":"");
  $("navdec").textContent=open.length?`Decisions (${open.length})`:"Decisions";
- $("applist").innerHTML=apps.map(a=>`<article class="app"><div class="row between"><h2>${esc(a.name)}</h2><span>${ready(a)} of ${total} items done</span></div>${track(a)}<p><strong>Stage ${PIPE.indexOf(stage(a))+1} of 8: ${esc(stage(a).name)}.</strong> ${esc(a.now)}</p><div class="next"><strong>Next step</strong><br>${esc(a.next)}</div><div><a class="btn" style="display:inline-block;text-decoration:none" href="#app-${esc(a.id)}">Open project</a></div></article>`).join("")||(D.apps?`<p>No apps yet. Start in <a href="#new">New app</a>.</p>`:"");
+ $("applist").innerHTML=apps.map(a=>`<article class="app"><div class="row between"><h2>${esc(a.name)}</h2><span>${ready(a)} of ${total} items done${needs(a)}</span></div>${track(a)}<p><strong>Stage ${PIPE.indexOf(stage(a))+1} of 8: ${esc(stage(a).name)}.</strong> ${esc(a.now)}</p><div class="next"><strong>Next step</strong><br>${esc(a.next)}</div><div><a class="btn" style="display:inline-block;text-decoration:none" href="#app-${esc(a.id)}">Open project</a></div></article>`).join("")||(D.apps?`<p>No apps yet. Start in <a href="#new">New app</a>.</p>`:"");
  $("declist").innerHTML=open.map(d=>`<article class="card"><p class="small dim">${esc(appName(d.app))}</p><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p><div class="row">${(d.options||[]).map((o,i)=>`<button data-dec="${esc(d.id)}" data-i="${i}" class="${i===d.rec?"main":""}">${esc(o)}${i===d.rec?" (recommended)":""}</button>`).join("")}<button data-other="${esc(d.id)}">Answer in writing</button></div></article>`).join("")||(D.decisions?"<p>Everything is answered.</p>":"");
  const ans=byNew((D.decisions||[]).filter(d=>d.status!=="open"));
  if(ans.length)$("declist").innerHTML+=`<h3 style="margin-top:24px">Answered</h3>`+ans.map(d=>`<article class="card"><div class="row between"><p>${esc(d.title)}<br><strong>${esc(d.answer)}</strong></p><button data-undo="${esc(d.id)}">Change answer</button></div></article>`).join("");
@@ -81,7 +82,7 @@ function project(id,sub=""){
  next:()=>`<h3>The teams</h3><ul>${queue.map((o,i)=>`<li class="mrow"><div><strong>${i+1}. ${esc(name(o))}</strong><span class="small dim">Responsible: ${teamName(teamOf(o))}</span></div><span class="st ${esc(o.status)}">${LBL[o.status]}</span></li>`).join("")||"<li>The queue is empty.</li>"}</ul><h3>You</h3><p class="dim">Only you can do these: accounts, contracts and approvals.</p><ul>${mine.map(x=>`<li class="mrow"><div><strong>${esc(x.t)}</strong>${x.n?`<span class="small dim">${esc(x.n)}</span>`:""}</div><span class="small dim right">${esc(x.s)}</span></li>`).join("")||"<li>Nothing is waiting for you.</li>"}</ul>`,
  stages:()=>`<div>${PIPE.map((s,n)=>`<div class="stage"><div><h3>${n+1}. ${esc(s.name)}</h3><p class="small dim">${count(a,s)} of ${s.items.length} done${s.id===a.stage?". <span class='hot'>We are here</span>":""}</p></div><ul>${s.items.map(([i,t])=>`<li><span>${esc(t)}</span><span class="st ${st(a,i)}">${LBL[st(a,i)]}</span>${a.notes?.[i]?`<small>${esc(a.notes[i])}</small>`:""}</li>`).join("")}</ul></div>`).join("")}</div>`};
  if(!Object.hasOwn(V,sub))sub="";
- el.innerHTML=`<div class="row between"><h2>${esc(a.name)}</h2><span>${ready(a)} of ${total} items done</span></div>${track(a)}<p>${esc(a.about)}</p><div class="tabs" role="navigation" aria-label="Project">${TABS.map(([t,n])=>`<a href="#app-${esc(id)}${t?"/"+t:""}"${t===sub?' aria-current="page"':""}>${n}</a>`).join("")}</div><div class="pane">${V[sub]()}</div>`;
+ el.innerHTML=`<div class="row between"><h2>${esc(a.name)}</h2><span>${ready(a)} of ${total} items done${needs(a)}</span></div>${track(a)}<p>${esc(a.about)}</p><div class="tabs" role="navigation" aria-label="Project">${TABS.map(([t,n])=>`<a href="#app-${esc(id)}${t?"/"+t:""}"${t===sub?' aria-current="page"':""}>${n}</a>`).join("")}</div><div class="pane">${V[sub]()}</div>`;
 }
 let at=null,urls={},urlsAt=0;
 function phone(id,merges){
