@@ -37,11 +37,13 @@ function draw(){
  if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h;sel.value=sel.dataset.t?v:apps[0]?.id||"studio"}
  busy={};
  if(on&&!late){
-  if(job)busy[cfg.team||job.team||"engineering"]={text:cfg.step||"Working",job};
+  if(job)busy[cfg.team||job.team||"engineering"]={text:english(cfg.step)||"Working",job};
   const wait=(D.orders||[]).find(o=>o.status==="checking");if(wait&&!busy.release)busy.release={text:"Waiting for GitHub",waiting:true,job:wait};
  }
  paint();route();
 }
+const OLD={"Pensando":"Thinking","Lendo o projeto":"Reading the project","Pesquisando na web":"Searching the web","Instalando dependências":"Installing dependencies","Rodando testes":"Running tests","Conferindo o código":"Checking the code","Guardando o trabalho":"Saving the work","Rodando comandos":"Running commands","Revisando a mudança":"Reviewing the change","Enviando ao GitHub":"Sending to GitHub"};
+const english=t=>OLD[t]||String(t||"").replace(/^Escrevendo /,"Writing ");
 const TEAMS=[["director","Management"],["market","Market"],["design","Design"],["engineering","Engineering"],["security","Data and security"],["qa","Testing"],["release","Release"],["growth","Growth"]];
 const name=o=>o.title||(o.text.length>110?o.text.slice(0,108)+"…":o.text);
 const teamOf=o=>o.team||"engineering";
