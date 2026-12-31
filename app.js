@@ -5,7 +5,7 @@ const PIPE=[{"id": "market", "name": "Idea and market", "items": [["rivals", "Co
 const ROLE={director:"Sets the order of work and checks the result.",market:"Studies competitors, demand and names.",design:"Designs screens, flows and copy.",engineering:"Builds the app's features.",security:"Looks after the database, access and privacy.",qa:"Reviews every change before it joins the project.",release:"Sends work to GitHub and prepares the store.",growth:"Plans revenue, content and metrics."};
 const LBL={done:"Done",doing:"In progress",todo:"To do",victor:"Needs you",new:"Queued",failed:"Failed",planned:"Planned",checking:"Checking",held:"Claude will review"};
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const D={apps:null,decisions:null,orders:null,log:null,review:null};let db=null,cfg={},shown="",office=null,picked=null,busy={};
+const D={apps:null,decisions:null,orders:null,log:null,review:null,projects:null,runs:null,screens:null};let db=null,cfg={},shown="",office=null,picked=null,busy={};
 const st=(a,i)=>LBL[a.status?.[i]]?a.status[i]:"todo";
 const count=(a,s)=>s.items.filter(([i])=>st(a,i)==="done").length;
 const total=PIPE.reduce((n,s)=>n+s.items.length,0);
@@ -23,7 +23,7 @@ function draw(){
  const rev=byNew(D.review),un=rev.filter(x=>!x.seen);$("navrev").textContent=un.length?`Review (${un.length})`:"Review";$("allseen").hidden=!un.length;
  $("revlist").innerHTML=[...un,...rev.filter(x=>x.seen)].map(x=>`<article class="card"><p class="small dim">${esc(appName(x.app))}, ${when(x.at)}${x.seen?", seen":""}</p><h3>${esc(x.title)}</h3><p>${esc(x.why)}</p>${x.undo?`<p class="small dim">To undo: ${esc(x.undo)}</p>`:""}${gh(x.link)}<div class="row">${x.seen?"":`<button class="main" data-seen="${esc(x.id)}">Seen</button>`}<button data-change="${esc(x.id)}">I want a change</button></div></article>`).join("")||(D.review?"<p>Nothing to review.</p>":"");
  $("navdec").textContent=open.length?`Decisions (${open.length})`:"Decisions";
- $("applist").innerHTML=apps.map(a=>`<article class="app"><div class="row between"><h2>${esc(a.name)}</h2><span>${ready(a)} of ${total} items done</span></div>${track(a)}<p><strong>Stage ${PIPE.indexOf(stage(a))+1} of 8: ${esc(stage(a).name)}.</strong> ${esc(a.now)}</p><div class="next"><strong>Next step</strong><br>${esc(a.next)}</div><div><a class="btn" style="display:inline-block;text-decoration:none" href="#app-${esc(a.id)}">See all stages</a></div></article>`).join("")||(D.apps?`<p>No apps yet. Start in <a href="#new">New app</a>.</p>`:"");
+ $("applist").innerHTML=apps.map(a=>`<article class="app"><div class="row between"><h2>${esc(a.name)}</h2><span>${ready(a)} of ${total} items done</span></div>${track(a)}<p><strong>Stage ${PIPE.indexOf(stage(a))+1} of 8: ${esc(stage(a).name)}.</strong> ${esc(a.now)}</p><div class="next"><strong>Next step</strong><br>${esc(a.next)}</div><div><a class="btn" style="display:inline-block;text-decoration:none" href="#app-${esc(a.id)}">Open project</a></div></article>`).join("")||(D.apps?`<p>No apps yet. Start in <a href="#new">New app</a>.</p>`:"");
  $("declist").innerHTML=open.map(d=>`<article class="card"><p class="small dim">${esc(appName(d.app))}</p><h3>${esc(d.title)}</h3><p>${esc(d.why)}</p><div class="row">${(d.options||[]).map((o,i)=>`<button data-dec="${esc(d.id)}" data-i="${i}" class="${i===d.rec?"main":""}">${esc(o)}${i===d.rec?" (recommended)":""}</button>`).join("")}<button data-other="${esc(d.id)}">Answer in writing</button></div></article>`).join("")||(D.decisions?"<p>Everything is answered.</p>":"");
  const ans=byNew((D.decisions||[]).filter(d=>d.status!=="open"));
  if(ans.length)$("declist").innerHTML+=`<h3 style="margin-top:24px">Answered</h3>`+ans.map(d=>`<article class="card"><div class="row between"><p>${esc(d.title)}<br><strong>${esc(d.answer)}</strong></p><button data-undo="${esc(d.id)}">Change answer</button></div></article>`).join("");
@@ -54,6 +54,44 @@ function paint(){
  const n=TEAMS.find(t=>t[0]===picked)[1],mine=(D.orders||[]).filter(o=>picked==="director"?o.status==="planned"||o.status==="new":teamOf(o)===picked),b=busy[picked];
  $("sector").innerHTML=`<div class="row between"><h2>${n}</h2><button data-team="">Close</button></div><p>${ROLE[picked]}</p>${b?`<p><strong>Now: ${esc(b.text)}</strong><br>${esc(name(b.job))}</p>`:"<p><strong>No task now.</strong></p>"}${mine.length?`<ul>${mine.sort((a,b)=>a.at-b.at).slice(0,8).map(o=>`<li><span>${esc(name(o))}</span><span class="st ${esc(o.status)}">${LBL[o.status]||""}</span></li>`).join("")}</ul>`:""}${picked==="director"?"":`<div><button class="main" data-ask="${picked}">Ask this team for something</button></div>`}`;
 }
+const dur=ms=>{const m=Math.round(ms/6e4);return ms<6e4?`${Math.max(1,Math.round(ms/1e3))} s`:m<60?`${m} min`:m<1440?`${Math.floor(m/60)} h ${m%60?m%60+" min":""}`.trim():`${Math.round(m/1440)} days`};
+const teamName=id=>TEAMS.find(t=>t[0]===id)?.[1]||id;
+const TABS=[["","Overview"],["screens","Screens"],["versions","Versions"],["merges","Merges"],["work","Who did what"],["next","Next steps"],["stages","Stages"]];
+const facts=l=>`<dl class="facts">${l.map(([k,v,s])=>`<div><dt>${k}</dt><dd>${v}</dd>${s?`<dd class="small dim">${s}</dd>`:""}</div>`).join("")}</dl>`;
+const slug=a=>/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(a.repo||"")?a.repo:null;
+function whoDid(m){const o=(D.orders||[]).find(o=>(o.link||"").endsWith("/pull/"+m.n));return o?`${teamName(teamOf(o))} team`:(m.b||"").startsWith("studio/")?"Automatic worker":"Claude, in a session with you"}
+function project(id,sub=""){
+ const a=D.apps?.find(x=>x.id===id),el=$("v-detail");if(!a){el.innerHTML=`<p>${D.apps?"App not found.":"Loading…"}</p>`;return}
+ const p=(D.projects||[]).find(x=>x.id===id)||{},merges=[...(p.merges||[])].sort((x,y)=>y.m-x.m),builds=[...(p.builds||[])].sort((x,y)=>y.b-x.b),good=builds.filter(b=>b.s==="FINISHED"),last=good[0];
+ const runs=(D.runs||[]).filter(r=>r.app===id).sort((x,y)=>y.at-x.at),since=last?merges.filter(m=>m.m>last.o):[],queue=(D.orders||[]).filter(o=>o.app===id&&["new","planned","doing","checking","held"].includes(o.status)).sort((x,y)=>["doing","checking","held","new","planned"].indexOf(x.status)-["doing","checking","held","new","planned"].indexOf(y.status)||x.at-y.at);
+ const mine=PIPE.flatMap(s=>s.items.filter(([i])=>st(a,i)==="victor").map(([i,t])=>({t,n:a.notes?.[i],s:s.name})));
+ const mergeRow=m=>`<li class="mrow"><div><strong>${slug(a)?`<a href="${esc(slug(a))}/pull/${+m.n}" rel="noopener">${esc(m.t)}</a>`:esc(m.t)}</strong><span class="small dim">#${+m.n}. ${whoDid(m)}. ${+m.f} files, +${+m.a} −${+m.d}</span></div><div class="small dim right">${when(m.m)}<br>open for ${dur(m.m-m.o)}</div></li>`;
+ const V={
+ "":()=>`<p>${esc(a.now)}</p>${facts([["Latest version",last?`${esc(last.v)} (${last.b})`:"None yet",last?`TestFlight, ${when(last.e||last.o)}`:""],["Last merge",merges[0]?`#${+merges[0].n}`:"None yet",merges[0]?`${when(merges[0].m)}, ${whoDid(merges[0])}`:""],["Not in a version yet",since.length?`${since.length} ${since.length===1?"merge":"merges"}`:"Nothing","Merged after the latest version"],["Merged so far",merges.length,merges.length?`Since ${new Date(merges.at(-1).m).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`:""]])}
+  <div class="next"><strong>Next step</strong><br>${queue[0]?`${esc(name(queue[0]))}<br><span class="small">${teamName(teamOf(queue[0]))} team, ${LBL[queue[0].status].toLowerCase()}</span>`:esc(a.next)}</div>
+  <h3>Latest merges</h3><ul>${merges.slice(0,5).map(mergeRow).join("")}</ul>`,
+ screens:()=>phone(id,merges),
+ versions:()=>builds.length?`<p class="dim">Test versions sent to TestFlight. The App Store has none yet. List updated ${when(p.buildsAt)}.</p>${since.length?`<div class="next"><strong>Not in any version yet</strong><br>${since.map(m=>`#${+m.n} ${esc(m.t)}`).join("<br>")}</div>`:""}<ul>${builds.map(b=>{const before=good.find(g=>g.b<b.b),inside=b.s==="FINISHED"?merges.filter(m=>m.m<=b.o&&(!before||m.m>before.o)):[];return `<li class="mrow"><div><strong>${esc(b.v)} (${+b.b})${b===last?" latest":""}</strong>${b.s==="FINISHED"?inside.length?`<details><summary class="small dim">${inside.length} ${inside.length===1?"merge":"merges"} inside</summary><p class="small">${inside.map(m=>`#${+m.n} ${esc(m.t)}`).join("<br>")}</p></details>`:'<span class="small dim">No merges since the version before</span>':'<span class="small hot">This build failed</span>'}</div><div class="small dim right">${when(b.o)}<br>${b.e?`built in ${dur(b.e-b.o)}`:""}</div></li>`}).join("")}</ul>`:"<p>No versions yet.</p>",
+ merges:()=>merges.length?`<p class="dim">Every change that joined the project. "Open for" is the time between proposing and merging it, not the time spent working. Updated ${when(p.syncedAt)}.</p><ul>${merges.map(mergeRow).join("")}</ul>`:"<p>Nothing merged yet.</p>",
+ work:()=>{const by={};for(const r of runs)for(const [t,s] of Object.entries(r.parts||{})){(by[t]??={s:0,n:0}).s+=s;by[t].n++}
+  const l=Object.entries(by).sort((x,y)=>y[1].s-x[1].s),top=l[0]?.[1].s||1,e=p.early,OUT={sent:"Approved and sent",done:"Finished",refused:"Refused, sent back",stopped:"Interrupted"};
+  return `<h3>Time per team</h3><p class="dim">Measured by the automatic worker since Dec 31. ${l.length>1?`<strong>${teamName(l[0][0])} worked the most.</strong>`:""}</p>${l.length?`<div class="bars">${l.map(([t,x])=>`<div><span>${teamName(t)}</span><span class="bar"><i style="width:${Math.max(1,x.s/top*100)}%"></i></span><span>${dur(x.s*1e3)}<small class="dim">, ${x.n} ${x.n===1?"task":"tasks"}</small></span></div>`).join("")}</div>`:"<p>No timed work yet.</p>"}
+  ${e?`<h3>Before the teams existed</h3><p>Claude built the app in sessions with you: about <strong>${Math.round(e.seconds/3600)} hours</strong> over ${+e.days} days, in ${+e.commits} saved steps. This is an estimate from the times the work was saved, and it can't be split by team.</p>`:""}
+  <h3>Each piece of work</h3><ul>${runs.map(r=>`<li class="mrow"><div><strong>${esc(r.title)}</strong><span class="small dim">${Object.entries(r.parts||{}).map(([t,s])=>`${teamName(t)} ${dur(s*1e3)}`).join(", ")}</span></div><div class="small dim right">${when(r.at)}<br>${OUT[r.outcome]||esc(r.outcome)}, ${dur(r.endedAt-r.at)}</div></li>`).join("")||"<li>Nothing yet.</li>"}</ul>`},
+ next:()=>`<h3>The teams</h3><ul>${queue.map((o,i)=>`<li class="mrow"><div><strong>${i+1}. ${esc(name(o))}</strong><span class="small dim">Responsible: ${teamName(teamOf(o))}</span></div><span class="st ${esc(o.status)}">${LBL[o.status]}</span></li>`).join("")||"<li>The queue is empty.</li>"}</ul><h3>You</h3><p class="dim">Only you can do these: accounts, contracts and approvals.</p><ul>${mine.map(x=>`<li class="mrow"><div><strong>${esc(x.t)}</strong>${x.n?`<span class="small dim">${esc(x.n)}</span>`:""}</div><span class="small dim right">${esc(x.s)}</span></li>`).join("")||"<li>Nothing is waiting for you.</li>"}</ul>`,
+ stages:()=>`<div>${PIPE.map((s,n)=>`<div class="stage"><div><h3>${n+1}. ${esc(s.name)}</h3><p class="small dim">${count(a,s)} of ${s.items.length} done${s.id===a.stage?". <span class='hot'>We are here</span>":""}</p></div><ul>${s.items.map(([i,t])=>`<li><span>${esc(t)}</span><span class="st ${st(a,i)}">${LBL[st(a,i)]}</span>${a.notes?.[i]?`<small>${esc(a.notes[i])}</small>`:""}</li>`).join("")}</ul></div>`).join("")}</div>`};
+ if(!Object.hasOwn(V,sub))sub="";
+ el.innerHTML=`<div class="row between"><h2>${esc(a.name)}</h2><span>${ready(a)} of ${total} items done</span></div>${track(a)}<p>${esc(a.about)}</p><div class="tabs" role="navigation" aria-label="Project">${TABS.map(([t,n])=>`<a href="#app-${esc(id)}${t?"/"+t:""}"${t===sub?' aria-current="page"':""}>${n}</a>`).join("")}</div><div class="pane">${V[sub]()}</div>`;
+}
+let at=null,urls={},urlsAt=0;
+function phone(id,merges){
+ const l=(D.screens||[]).filter(s=>s.app===id).sort((x,y)=>x.n-y.n);if(!l.length)return "<p>No screens captured yet.</p>";
+ const s=l.find(x=>x.id===at)||l[0],newer=merges.filter(m=>m.m>s.at).length;
+ if(Date.now()-urlsAt>3e6||l.some(x=>!urls[x.path])){urlsAt=Date.now();API.storage.from("screens").createSignedUrls(l.map(x=>x.path),3600).then(({data})=>{for(const u of data||[])if(u.signedUrl)urls[u.path]=u.signedUrl;route()}).catch(()=>say("Couldn't load the screens. Reload the page."))}
+ const groups=[...new Set(l.map(x=>x.group))];
+ return `<div class="sim"><div><div class="phone">${urls[s.path]?`<img src="${esc(urls[s.path])}" alt="${esc(s.title)} screen" width="440" height="956">`:"<p>Loading…</p>"}${(s.taps||[]).filter(t=>l.some(x=>x.id===t.to)).map(t=>`<button class="tap" data-screen="${esc(t.to)}" aria-label="Open ${esc(l.find(x=>x.id===t.to).title)}" style="left:${+t.x}%;top:${+t.y}%;width:${+t.w}%;height:${+t.h}%"></button>`).join("")}</div></div>
+ <div><h3>${esc(s.title)}</h3><p class="dim">Real app, with sample families. Captured ${when(s.at)} from ${esc(s.commit)}. ${newer?`${newer} ${newer===1?"merge":"merges"} came after it.`:"Nothing has been merged since."}</p><p class="small dim">Tap the highlighted parts of the phone to move around, or pick a screen.</p>${groups.map(g=>`<h4>${esc(g)}</h4><div class="picks">${l.filter(x=>x.group===g).map(x=>`<button data-screen="${esc(x.id)}" aria-pressed="${x===s}">${esc(x.title)}</button>`).join("")}</div>`).join("")}</div></div>`;
+}
 function showOffice(){
  if(office||!db||!D.orders||$("v-company").hidden)return;
  try{office=createOffice($("office"),{reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,onPick:pick});office.update(busy)}
@@ -61,12 +99,11 @@ function showOffice(){
 }
 function pick(id){picked=id||null;office?.view(picked);paint();if(picked)$("sector").scrollIntoView({block:"nearest",behavior:"smooth"})}
 function route(){
- const h=location.hash.slice(1)||"company",id=h.startsWith("app-")?h.slice(4):null,view=!db?"login":id?"detail":["company","apps","decisions","review","orders","new","team","history"].includes(h)?h:"company";
+ const h=location.hash.slice(1)||"company",[id,sub]=h.startsWith("app-")?h.slice(4).split("/"):[],view=!db?"login":id?"detail":["company","apps","decisions","review","orders","new","team","history"].includes(h)?h:"company";
  document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+view);
  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+(id?"apps":view)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  if(view==="company")showOffice();
- if(!id)return;const a=D.apps?.find(x=>x.id===id);
- $("v-detail").innerHTML=!a?`<p>${D.apps?"App not found.":"Loading…"}</p>`:`<div class="row between"><h2>${esc(a.name)}</h2><span>${ready(a)} of ${total} items done</span></div>${track(a)}<p>${esc(a.about)}</p><div class="next"><strong>Next step</strong><br>${esc(a.next)}</div>${/^https:\/\//.test(a.repo||"")?`<p><a href="${esc(a.repo)}" style="color:var(--teal)">Code on GitHub</a></p>`:""}<div>${PIPE.map((s,n)=>`<div class="stage"><div><h3>${n+1}. ${esc(s.name)}</h3><p class="small dim">${count(a,s)} of ${s.items.length} done${s.id===a.stage?". <span class='hot'>We are here</span>":""}</p></div><ul>${s.items.map(([i,t])=>`<li><span>${esc(t)}</span><span class="st ${st(a,i)}">${LBL[st(a,i)]}</span>${a.notes?.[i]?`<small>${esc(a.notes[i])}</small>`:""}</li>`).join("")}</ul></div>`).join("")}</div>`;
+ if(id)project(id,sub);
 }
 $("orderteam").innerHTML=TEAMS.slice(1).map(([i,n])=>`<option value="${i}">${n}</option>`).join("");$("orderteam").value="engineering";
 $("team").innerHTML=TEAMS.map(([i,n])=>`<div class="stage"><h3>${n}</h3><p>${ROLE[i]}</p></div>`).join("");
@@ -75,6 +112,7 @@ async function save(btn,fn,ok){if(!db)return say("No connection to the data. Rel
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset;
  if("team" in s)pick(s.team);if(b.id==="whole")pick(null);
  if(s.ask){$("orderteam").value=s.ask;location.hash="orders";$("ordertext").focus()}
+ if(s.screen){at=s.screen;route()}
  if(s.seen)save(b,()=>db.doc("review/"+s.seen).update({seen:true}),"Marked as seen.");
  if(b.id==="allseen")save(b,()=>Promise.all(D.review.filter(x=>!x.seen).map(x=>db.doc("review/"+x.id).update({seen:true}))),"Everything marked as seen.");
  if(b.id==="signout")API.auth.signOut().then(()=>location.reload());
@@ -88,7 +126,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("orderapp").addEventListener("change",e=>e.target.dataset.t=1);
 $("orderform").addEventListener("submit",e=>{e.preventDefault();const text=$("ordertext").value.trim();if(!text)return;save(e.submitter,async()=>{await db.doc("orders/"+uid()).set({app:$("orderapp").value,team:$("orderteam").value,text,status:"new",at:Date.now()});$("ordertext").value=""},"Order queued.")});
 $("newform").addEventListener("submit",e=>{e.preventDefault();const name=$("newname").value.trim(),idea=$("newidea").value.trim(),who=$("newwho").value.trim();if(!name||!idea)return;save(e.submitter,async()=>{const id=uid();await db.doc("apps/"+id).set({name,about:idea+(who?` For: ${who}.`:""),stage:"market",now:"Idea recorded.",next:"Claude studies competitors and demand and brings a recommendation.",status:{},notes:{},at:Date.now()});await db.doc("orders/"+uid()).set({app:id,text:`Study the idea "${name}" (stage 1): ${idea}`,status:"new",at:Date.now()});e.target.reset();location.hash="app-"+id},"App created.")});
-setInterval(draw,60000);addEventListener("hashchange",()=>{say("");route();scrollTo(0,0)});route();
+setInterval(draw,60000);addEventListener("hashchange",e=>{const p=u=>u.split("#app-")[1]?.split("/")[0],same=p(e.newURL)&&p(e.newURL)===p(e.oldURL);say("");route();if(!same)scrollTo(0,0)});route();
 const must=({error,data})=>{if(error)throw error;return data};
 const store={doc:p=>{const [kind,id]=p.split("/");const put=d=>API.rpc("doc_merge",{k:kind,i:id,d}).then(must).then(load);return{set:put,update:put,delete:()=>API.from("docs").delete().eq("kind",kind).eq("id",id).then(must).then(load)}}};
 async function load(){

@@ -3,7 +3,7 @@
 <title>App studio</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ajdedfyamijqyosbkxbe.supabase.co; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ajdedfyamijqyosbkxbe.supabase.co; img-src 'self' data: https://ajdedfyamijqyosbkxbe.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#0b5d63">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
@@ -46,7 +46,13 @@ input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var
 @keyframes think{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}@media(prefers-reduced-motion:reduce){.dots i{animation:none}}
 #sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 24px}#sectors button{border:0;border-top:1px solid var(--rule);border-radius:0;text-align:left;color:var(--ink);padding:12px 0;display:grid;font-weight:600}#sectors small{font-size:14px;font-weight:400;color:var(--dim)}#sectors .on small{color:var(--teal);font-weight:600}
 #sector{display:grid;gap:10px}#sector ul{margin-top:4px}
-@media(min-width:900px){body.in{display:grid;grid-template-columns:248px minmax(0,1fr)}.in header{position:sticky;top:0;height:100dvh;overflow-y:auto;padding-block:26px}.in header .wrap{padding-inline:22px;display:flex;flex-direction:column;min-height:100%}.in h1{font-size:27px}.in nav{order:2;flex-direction:column;gap:2px;margin:6px 0 20px;overflow:visible}.in nav a{padding:10px 12px;border:0;border-radius:6px}.in nav a[aria-current]{background:#ffffff26}.in #live{order:3;margin-top:auto;font-size:15px}.in #sum{font-size:15px}.in main{width:100%;align-self:start;padding-block:26px 60px}}
+@media(min-width:900px){body.in{display:grid;grid-template-columns:248px minmax(0,1fr)}.in header{position:sticky;top:0;height:100dvh;overflow-y:auto;padding-block:26px}.in header .wrap{padding-inline:22px;display:flex;flex-direction:column;min-height:100%}.in h1{font-size:27px}.in nav{order:2;flex-direction:column;gap:2px;margin:6px 0 20px;overflow:visible}.in nav a{padding:10px 12px;border:0;border-radius:6px}.in nav a[aria-current]{background:#ffffff26}.in #live{order:3;margin-top:auto;font-size:15px}.in #sum{font-size:15px}.in main{width:100%;margin-block:0;align-self:start;padding-block:26px 60px}}
+.tabs{display:flex;gap:20px;overflow-x:auto;border-bottom:1px solid var(--rule)}.tabs a{flex:none;padding:10px 0;white-space:nowrap;text-decoration:none;color:var(--dim);font-weight:500;border-bottom:3px solid transparent}.tabs a[aria-current]{color:var(--ink);border-color:var(--teal);font-weight:600}
+.pane{display:grid;gap:18px}.pane h3{margin-top:10px}.pane a{color:var(--teal)}.mrow{display:flex!important;justify-content:space-between;gap:16px;align-items:start}.mrow>div:first-child{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}.right{text-align:right;flex:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 24px;margin:0}.facts dt{font-size:14px;color:var(--dim)}.facts dd{margin:0;font-size:22px;font-weight:600}.facts dd.small{font-size:14px;font-weight:400}
+.bars{display:grid;gap:10px}.bars>div{display:grid;grid-template-columns:130px 1fr 140px;gap:12px;align-items:center}.bar{height:14px}.bar i{display:block;height:100%;background:var(--teal);border-radius:0 4px 4px 0}
+.sim{display:grid;gap:28px;grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}.phone{position:relative;border:10px solid #14161a;border-radius:52px;overflow:hidden;background:#14161a;box-shadow:0 12px 34px #0003;min-height:300px;color:#fff}.phone img{display:block;width:100%;height:auto}.phone p{padding:40px 20px}.tap{position:absolute;padding:0;border:2px solid #0b5d6399;border-radius:12px;background:#0b5d6314;min-height:0}.tap:hover,.tap:focus-visible{background:#0b5d6340}
+.picks{display:flex;flex-wrap:wrap;gap:8px}.picks [aria-pressed=true]{background:var(--teal);color:#fff}.sim h4{margin:16px 0 8px}@media(max-width:760px){.sim{grid-template-columns:1fr}.phone{max-width:320px;margin:auto}.bars>div{grid-template-columns:96px 1fr 104px}}
 </style></head><body>
 <header><div class="wrap"><h1 id="title">App studio</h1><p id="sum">Sign in to see your apps.</p><div class="row" id="live" hidden><p id="livetext" style="margin:0"></p><button id="pause" style="color:#fff;border-color:#fff"></button></div>
 <nav aria-label="Sections" hidden><a href="#company">Company</a><a href="#apps">Apps</a><a href="#decisions" id="navdec">Decisions</a><a href="#review" id="navrev">Review</a><a href="#orders">Orders</a><a href="#new">New app</a><a href="#team">Team</a><a href="#history">History</a></nav></div></header>
@@ -68,5 +74,5 @@ input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var
 </main>
 <script src="supabase-2.121.0.js?v=57ae09c690"></script>
 <script src="office.js?v=9e2951439d"></script>
-<script src="app.js?v=ad38a8a107"></script>
+<script src="app.js?v=af674f883c"></script>
 </body></html>
