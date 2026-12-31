@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<title>Central de apps</title>
+<html lang="en"><head><meta charset="utf-8">
+<title>App studio</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ajdedfyamijqyosbkxbe.supabase.co; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
@@ -48,23 +48,23 @@ input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var
 #sector{display:grid;gap:10px}#sector ul{margin-top:4px}
 @media(min-width:900px){body.in{display:grid;grid-template-columns:248px minmax(0,1fr)}.in header{position:sticky;top:0;height:100dvh;overflow-y:auto;padding-block:26px}.in header .wrap{padding-inline:22px;display:flex;flex-direction:column;min-height:100%}.in h1{font-size:27px}.in nav{order:2;flex-direction:column;gap:2px;margin:6px 0 20px;overflow:visible}.in nav a{padding:10px 12px;border:0;border-radius:6px}.in nav a[aria-current]{background:#ffffff26}.in #live{order:3;margin-top:auto;font-size:15px}.in #sum{font-size:15px}.in main{width:100%;align-self:start;padding-block:26px 60px}}
 </style></head><body>
-<header><div class="wrap"><h1 id="title">Central de apps</h1><p id="sum">Entre para ver os seus apps.</p><div class="row" id="live" hidden><p id="livetext" style="margin:0"></p><button id="pause" style="color:#fff;border-color:#fff"></button></div>
-<nav aria-label="Seções" hidden><a href="#empresa">Empresa</a><a href="#apps">Apps</a><a href="#decisoes" id="navdec">Decisões</a><a href="#revisar" id="navrev">Revisar</a><a href="#pedidos">Pedidos</a><a href="#novo">Novo app</a><a href="#equipe">Equipe</a><a href="#historico">Histórico</a></nav></div></header>
+<header><div class="wrap"><h1 id="title">App studio</h1><p id="sum">Sign in to see your apps.</p><div class="row" id="live" hidden><p id="livetext" style="margin:0"></p><button id="pause" style="color:#fff;border-color:#fff"></button></div>
+<nav aria-label="Sections" hidden><a href="#company">Company</a><a href="#apps">Apps</a><a href="#decisions" id="navdec">Decisions</a><a href="#review" id="navrev">Review</a><a href="#orders">Orders</a><a href="#new">New app</a><a href="#team">Team</a><a href="#history">History</a></nav></div></header>
 <main class="wrap">
 <p id="msg" role="status" class="hot" hidden></p>
-<section id="v-login" hidden><h2>Entrar</h2><p>Enviamos um link para o seu e-mail. Abra o link neste mesmo aparelho.</p><form id="loginform"><label>E-mail<input id="email" type="email" autocomplete="email" required></label><div><button class="main">Enviar link</button></div></form></section>
-<section id="v-empresa" hidden><div id="office"><button id="whole">Ver tudo</button></div><p class="small dim">Quem está trabalhando aparece na mesa, com o que faz agora. Quem está sem tarefa fica na pausa. Arraste para girar e toque em um setor para abrir.</p>
+<section id="v-login" hidden><h2>Sign in</h2><p>We send a link to your email. Open it on this same device.</p><form id="loginform"><label>Email<input id="email" type="email" autocomplete="email" required></label><div><button class="main">Send link</button></div></form></section>
+<section id="v-company" hidden><div id="office"><button id="whole">See all</button></div><p class="small dim">Whoever is working sits at their desk and shows what they are doing. Whoever has no task is on a break. Drag to turn, and tap a team to open it.</p>
 <div id="sector" class="next" hidden></div><div id="sectors"></div></section>
 <section id="v-apps" hidden><div id="applist"></div></section>
 <section id="v-detail" hidden></section>
-<section id="v-decisoes" hidden><div><h2>Esperando você</h2><p class="dim">O trabalho que não depende destas respostas pode continuar.</p></div><div id="declist"></div></section>
-<section id="v-revisar" hidden><div><h2>O que fiz por conta própria</h2><p class="dim">Tudo isto já foi feito. Olhe uma vez por dia e marque o que viu.</p></div><div><button id="allseen">Marcar tudo como visto</button></div><div id="revlist"></div></section>
-<section id="v-pedidos" hidden><div><h2>Pedir algo ao Claude</h2><p class="dim" id="worker"></p></div>
-<form id="orderform"><label>App<select id="orderapp"></select></label><label>Setor<select id="orderteam"></select></label><label>O que você quer<textarea id="ordertext" required maxlength="4000"></textarea></label><div><button class="main">Enviar pedido</button></div></form><div id="orderlist"></div></section>
-<section id="v-novo" hidden><div><h2>Começar um app</h2><p class="dim">Ele entra na etapa 1. Nada é construído antes de você aprovar a ideia.</p></div>
-<form id="newform"><label>Nome provisório<input id="newname" required maxlength="60"></label><label>O que ele faz<textarea id="newidea" required maxlength="2000"></textarea></label><label>Para quem<input id="newwho" maxlength="200"></label><div><button class="main">Criar app</button></div></form></section>
-<section id="v-equipe" hidden><div><h2>Quem cuida de quê</h2><p class="dim">Você é o dono. O Claude dirige e chama um especialista quando o trabalho pede.</p></div><div id="team"></div></section>
-<section id="v-historico" hidden><h2>O que aconteceu</h2><div id="loglist"></div><div><button id="signout">Sair da conta</button></div></section>
+<section id="v-decisions" hidden><div><h2>Waiting for you</h2><p class="dim">Work that doesn't depend on these answers can go on.</p></div><div id="declist"></div></section>
+<section id="v-review" hidden><div><h2>What I did on my own</h2><p class="dim">All of this is already done. Look once a day and mark what you've seen.</p></div><div><button id="allseen">Mark all as seen</button></div><div id="revlist"></div></section>
+<section id="v-orders" hidden><div><h2>Ask Claude for something</h2><p class="dim" id="worker"></p></div>
+<form id="orderform"><label>App<select id="orderapp"></select></label><label>Team<select id="orderteam"></select></label><label>What you want<textarea id="ordertext" required maxlength="4000"></textarea></label><div><button class="main">Send order</button></div></form><div id="orderlist"></div></section>
+<section id="v-new" hidden><div><h2>Start an app</h2><p class="dim">It enters stage 1. Nothing is built before you approve the idea.</p></div>
+<form id="newform"><label>Working name<input id="newname" required maxlength="60"></label><label>What it does<textarea id="newidea" required maxlength="2000"></textarea></label><label>Who it's for<input id="newwho" maxlength="200"></label><div><button class="main">Create app</button></div></form></section>
+<section id="v-team" hidden><div><h2>Who does what</h2><p class="dim">You are the owner. Claude directs and brings in a specialist when the work needs one.</p></div><div id="team"></div></section>
+<section id="v-history" hidden><h2>What happened</h2><div id="loglist"></div><div><button id="signout">Sign out</button></div></section>
 </main>
 <script src="supabase-2.121.0.js"></script>
 <script src="office.js"></script>

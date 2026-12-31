@@ -1,1 +1,1 @@
-{"name": "Central de apps", "short_name": "Central", "start_url": "./#apps", "display": "standalone", "background_color": "#0b5d63", "theme_color": "#0b5d63", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+{"name": "App studio", "short_name": "Studio", "start_url": "./#apps", "display": "standalone", "background_color": "#0b5d63", "theme_color": "#0b5d63", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
