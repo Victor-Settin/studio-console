@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Central de apps</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ajdedfyamijqyosbkxbe.supabase.co; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#0b5d63">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#edf2f2);--dim:light-dark(#596066,#a3b0b2);--rule:light-dark(#dde1e2,#2a3639);--field:#0b5d63;--teal:light-dark(#0b5d63,#6cc5c9);--soft:light-dark(#eaf3f3,#15272a);--hot:light-dark(#b3400f,#ff9d6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px}h3{font-size:17px;font-weight:600}
+[hidden]{display:none!important}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--field);color:#fff;padding-block:28px 0}
+#live{margin-top:12px}#sum{margin-bottom:20px}header p{margin-top:10px;max-width:62ch;color:#d9ecec}
+nav{display:flex;gap:22px;overflow-x:auto;margin-top:22px}
+nav a{flex:none;color:#d9ecec;text-decoration:none;padding:11px 0;border-bottom:3px solid transparent}
+nav a[aria-current]{color:#fff;border-color:#fff;font-weight:600}
+main{padding-block:32px 72px}section{display:grid;gap:22px}
+.dim{color:var(--dim)}.small{font-size:14px}.hot{color:var(--hot);font-weight:600}
+button,.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:9px 18px;border-radius:6px;border:1px solid var(--teal);background:none;color:var(--teal);cursor:pointer}
+button.main{background:var(--field);border-color:var(--field);color:#fff}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}
+.app{border-top:1px solid var(--rule);padding-block:22px;display:grid;gap:16px}
+.track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.track span{height:12px;background:var(--rule);overflow:hidden}.track i{display:block;height:100%;background:var(--teal)}
+.stage{border-top:1px solid var(--rule);padding-block:16px;display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:8px 28px}
+ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding-block:6px}
+li small{grid-column:1/-1;font-size:14px;color:var(--dim)}
+.st{font-size:14px;color:var(--dim)}.st.done{color:var(--teal)}.st.victor{color:var(--hot);font-weight:600}.st.doing{color:var(--ink);font-weight:600}
+.card{border-top:1px solid var(--rule);padding-block:20px;display:grid;gap:10px}
+.next{background:var(--soft);padding:16px 18px;border-radius:6px}
+form{display:grid;gap:14px;max-width:680px}label{display:grid;gap:6px;font-weight:500}
+input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--dim);border-radius:6px;padding:11px 12px;min-height:46px;width:100%}textarea{min-height:110px;resize:vertical}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="wrap"><h1 id="title">Central de apps</h1><p id="sum">Entre para ver os seus apps.</p><div class="row" id="live" hidden><p id="livetext" style="margin:0"></p><button id="pause" style="color:#fff;border-color:#fff"></button></div>
+<nav aria-label="Seções" hidden><a href="#apps">Apps</a><a href="#decisoes" id="navdec">Decisões</a><a href="#revisar" id="navrev">Revisar</a><a href="#pedidos">Pedidos</a><a href="#novo">Novo app</a><a href="#equipe">Equipe</a><a href="#historico">Histórico</a></nav></div></header>
+<main class="wrap">
+<p id="msg" role="status" class="hot" hidden></p>
+<section id="login" hidden><h2>Entrar</h2><p>Enviamos um link para o seu e-mail. Abra o link neste mesmo aparelho.</p><form id="loginform"><label>E-mail<input id="email" type="email" autocomplete="email" required></label><div><button class="main">Enviar link</button></div></form></section>
+<section id="apps" hidden><div id="applist"></div></section>
+<section id="detail" hidden></section>
+<section id="decisoes" hidden><div><h2>Esperando você</h2><p class="dim">O trabalho que não depende destas respostas pode continuar.</p></div><div id="declist"></div></section>
+<section id="revisar" hidden><div><h2>O que fiz por conta própria</h2><p class="dim">Tudo isto já foi feito. Olhe uma vez por dia e marque o que viu.</p></div><div><button id="allseen">Marcar tudo como visto</button></div><div id="revlist"></div></section>
+<section id="pedidos" hidden><div><h2>Pedir algo ao Claude</h2><p class="dim" id="worker"></p></div>
+<form id="orderform"><label>App<select id="orderapp"></select></label><label>O que você quer<textarea id="ordertext" required maxlength="4000"></textarea></label><div><button class="main">Enviar pedido</button></div></form><div id="orderlist"></div></section>
+<section id="novo" hidden><div><h2>Começar um app</h2><p class="dim">Ele entra na etapa 1. Nada é construído antes de você aprovar a ideia.</p></div>
+<form id="newform"><label>Nome provisório<input id="newname" required maxlength="60"></label><label>O que ele faz<textarea id="newidea" required maxlength="2000"></textarea></label><label>Para quem<input id="newwho" maxlength="200"></label><div><button class="main">Criar app</button></div></form></section>
+<section id="equipe" hidden><div><h2>Quem cuida de quê</h2><p class="dim">Você é o dono. O Claude dirige e chama um especialista quando o trabalho pede.</p></div><div id="team"></div></section>
+<section id="historico" hidden><h2>O que aconteceu</h2><div id="loglist"></div><div><button id="signout">Sair da conta</button></div></section>
+</main>
+<script src="supabase-2.121.0.js"></script>
+<script src="app.js"></script>
+</body></html>
